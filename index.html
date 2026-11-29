@@ -176,6 +176,14 @@
                         <span class="text-xs text-slate-400 block">Average</span>
                         <span class="text-xl font-bold text-blue-400" id="average-value">0</span>
                     </div>
+                    <div class="border-l border-slate-700 pl-6">
+                        <span class="text-xs text-slate-400 block">Rounded Up</span>
+                        <span class="text-xl font-bold text-emerald-400" id="ceil-value">0</span>
+                    </div>
+                    <div class="border-l border-slate-700 pl-6">
+                        <span class="text-xs text-slate-400 block">Next Fibonacci</span>
+                        <span class="text-xl font-bold text-purple-400" id="fib-value">0</span>
+                    </div>
                 </div>
 
                 <div class="flex gap-2">
@@ -259,6 +267,8 @@
             voteTally: document.getElementById('vote-tally'),
             resultSummary: document.getElementById('result-summary'),
             averageValue: document.getElementById('average-value'),
+            ceilValue: document.getElementById('ceil-value'),
+            fibValue: document.getElementById('fib-value'),
             sessionEndedBanner: document.getElementById('session-ended-banner'),
             sessionEndedText: document.getElementById('session-ended-text')
         };
@@ -267,6 +277,23 @@
             const adj = ADJECTIVES[Math.floor(Math.random() * ADJECTIVES.length)];
             const animal = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
             return `${adj} ${animal}`;
+        }
+
+        function getNextFibonacci(avg) {
+            if (!avg || avg <= 0) return '0';
+            const numericDeck = FIBONACCI
+                .map(v => parseFloat(v))
+                .filter(n => !isNaN(n))
+                .sort((a, b) => a - b);
+
+            const match = numericDeck.find(n => n >= avg);
+            if (match !== undefined) return match;
+
+            let a = 13, b = 21;
+            while (b < avg) {
+                [a, b] = [b, a + b];
+            }
+            return b;
         }
 
         function showToast(message, isError = true) {
@@ -314,13 +341,8 @@
         async function init() {
             try {
                 const firebaseConfig = {
-                    apiKey: "AIzaSyBghjuK7EzWfBzVs0uHhbojChPSdQPPhwQ",
-                    authDomain: "poker-planner-abd30.firebaseapp.com",
-                    projectId: "poker-planner-abd30",
-                    storageBucket: "poker-planner-abd30.firebasestorage.app",
-                    messagingSenderId: "836980061720",
-                    appId: "1:836980061720:web:bee97d3d1ae0e16654b56d",
-                    measurementId: "G-0B0GHJQSDL"
+                    apiKey: "__FIREBASE_API_KEY__",
+                    authDomain: "poker-planner-abd30.firebaseapp.com"
                 };
 
                 const app = initializeApp(firebaseConfig);
@@ -513,6 +535,8 @@
                     const sum = numericVotes.reduce((a, b) => a + b, 0);
                     const avg = Math.round((sum / numericVotes.length) * 100) / 100;
                     els.averageValue.textContent = avg;
+                    els.ceilValue.textContent = Math.ceil(avg);
+                    els.fibValue.textContent = getNextFibonacci(avg);
                     els.resultSummary.classList.remove('hidden');
                 } else {
                     els.resultSummary.classList.add('hidden');
